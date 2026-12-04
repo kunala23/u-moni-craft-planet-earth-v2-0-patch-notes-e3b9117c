@@ -9,7 +9,7 @@
 // (a rounding error in the wind module). No input is read, no network is
 // used, and nothing is written outside the output directory.
 
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // The entry line. 110 characters: inside the gate's 1-180 range.
@@ -36,6 +36,13 @@ function main(): void {
   writeFileSync(target, LINE, { encoding: "utf8" });
   // File inside the output directory only: 0644.
   chmodSync(target, 0o644);
+
+  // Self-check: read the file back and refuse to exit cleanly unless the
+  // bytes on disk are exactly the validated entry line.
+  const onDisk = readFileSync(target, { encoding: "utf8" });
+  if (onDisk !== LINE) {
+    throw new Error("entry.txt on disk does not match the validated entry");
+  }
 }
 
 main();
